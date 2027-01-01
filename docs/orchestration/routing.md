@@ -88,9 +88,10 @@ private Intent classify(String message) {
 }
 ```
 
+> - **Fail to the least-privileged route.** If the router is unsure, send the request to the agent that cannot do
+>   anything harmful (no tools).
+> - Never default to the agent with write tools.
 {: .beyond-docs }
-**Fail to the least-privileged route.** If the router is unsure, send the request to the agent that cannot do
-anything harmful (no tools). Never default to the agent with write tools.
 
 ## Try it
 

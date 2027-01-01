@@ -18,11 +18,28 @@ is covered by automated tests.
 
 ---
 
+## Official documentation
+
+This guide **complements** the official documentation. Read the reference pages for the API you use, and come back
+here for the step-by-step wiring.
+
+| Project | Start here | Topics used in this guide |
+|---------|-----------|---------------------------|
+| **LangChain4j** | [docs.langchain4j.dev](https://docs.langchain4j.dev/) | [AI Services](https://docs.langchain4j.dev/tutorials/ai-services), [Chat memory](https://docs.langchain4j.dev/tutorials/chat-memory), [Tools](https://docs.langchain4j.dev/tutorials/tools), [Ollama](https://docs.langchain4j.dev/integrations/language-models/ollama) |
+| **Spring AI** | [docs.spring.io/spring-ai](https://docs.spring.io/spring-ai/reference/) | [ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html), [Chat memory](https://docs.spring.io/spring-ai/reference/api/chat-memory.html), [Tool calling](https://docs.spring.io/spring-ai/reference/api/tools.html), [Ollama chat](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html), [Building effective agents](https://docs.spring.io/spring-ai/reference/api/effective-agents.html) |
+| **Ollama** | [ollama.com](https://ollama.com) | [REST API reference](https://github.com/ollama/ollama/blob/main/docs/api.md), [model library](https://ollama.com/library) |
+| **Spring Boot** | [docs.spring.io/spring-boot](https://docs.spring.io/spring-boot/) | Web, configuration properties, testing |
+
+## What this guide adds
+
+The official documentation explains each API on its own. This guide connects them into working agents:
+
+> - How to run and test agents **without a cloud model**
+> - How to keep long conversations **inside the context window**
+> - How to give an agent **durable memory**
+> - How to **orchestrate** several agents safely
+> - How to **unit-test** all of it deterministically
 {: .beyond-docs }
-The official LangChain4j and Spring AI documentation explains each API in isolation. This guide fills the gaps
-between the APIs: **how to run and test agents without a cloud model, how to keep long conversations inside the
-context window, how to give an agent durable memory, how to orchestrate several agents safely, and how to unit-test
-all of it deterministically.**
 
 ## Table of contents
 {: .no_toc .text-delta }

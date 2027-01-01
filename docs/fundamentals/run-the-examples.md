@@ -26,8 +26,8 @@ The default test suite uses a **scripted fake LLM**, so it is fast, deterministi
 your wiring, tools, memory and orchestration logic are correct. See [Testing agents]({{ site.baseurl }}/quality/testing/).
 
 ```bash
-cd langchain4j-agents && mvn test          # 18 tests
-cd ../spring-ai-agents && mvn test         # 18 tests
+cd langchain4j-agents && mvn test          # 26 tests
+cd ../spring-ai-agents && mvn test         # 26 tests
 ```
 
 ## Step 3 - Start an app against your local Ollama

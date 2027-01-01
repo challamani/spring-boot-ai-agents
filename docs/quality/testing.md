@@ -24,9 +24,10 @@ model, and **sample the real model** separately with loose assertions.
 | Integration through REST | **scripted fake** | yes | Prompts, tool round-trips, memory isolation, orchestration logic (`AgentsApiTest`) |
 | Live | real Ollama | no (`-Plive`) | The model can actually do the job (`OllamaLiveTest`) |
 
+> - Replace the real model with a **scripted fake**; the whole agent stack then runs offline in seconds.
+> - Assert on the **exact prompts** the model received, not only on its replies.
+> - This is the approach used by every test in this repo.
 {: .beyond-docs }
-Neither framework documents a fake-model test setup. It is the single most useful thing in this repo: your whole
-agent stack runs in ~3 seconds, offline, with assertions on the exact prompts sent.
 
 ## The scripted chat model
 

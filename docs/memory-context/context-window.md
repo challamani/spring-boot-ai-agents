@@ -134,13 +134,14 @@ public class SummarizingChatMemory implements ChatMemory {
 }
 ```
 
+> - **Rule:** a model API needs every tool *result* to follow the assistant message that *requested* it.
+> - **Trap:** if compaction cuts between the two, the conversation is malformed; models may error out or answer nonsense.
+> - **Fix:** when an assistant message follows the results, the cut moves past the completed exchange. Otherwise it moves
+>   back to keep the request and all its results. If nothing can be evicted, compaction waits.
+> - **Consequence:** `keepRecent` is a target, not a strict limit.
+> - **Tests:** `neverStartsRecentHistoryWithAnOrphanToolResult` and `keepsTheToolRequestAndMultipleResultsTogether`. Any
+>   custom eviction policy must respect this rule.
 {: .beyond-docs }
-**The orphan tool-result trap.** A model API requires every tool *result* to follow the assistant message that
-*requested* it. If your compaction cuts between the two, the conversation is malformed and many models error out or
-answer nonsense. When an assistant message follows the results, the cut advances past the completed exchange.
-Otherwise it moves back to retain the request and all results; if there is no prefix to evict, compaction waits.
-Thus `keepRecent` is a target, not a strict limit. `neverStartsRecentHistoryWithAnOrphanToolResult` and the
-multi-result test pin the behaviour. Any custom eviction policy must respect this rule.
 
 The summariser is a declarative service:
 

@@ -55,7 +55,7 @@ nav_order: 2
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `mvn test` hangs or fails offline | You ran `-Plive` | Run plain `mvn test` (fake model) |
-| Spring AI test: `Tool calling is not supported` | Fake model's `getDefaultOptions()` is not `ToolCallingChatOptions` | See [testing]({{ site.baseurl }}/quality/testing/) |
+| Spring AI test: tools never run with a fake model | Fake model does not execute the tool loop, or its `getDefaultOptions()` is not `ToolCallingChatOptions` | See [testing]({{ site.baseurl }}/quality/testing/) |
 | `UnsupportedClassVersionError` | Java older than 21 | Use JDK 21+ |
 
 ## Quick diagnostic recipe
