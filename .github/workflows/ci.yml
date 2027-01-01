@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["examples/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["examples/**", ".github/workflows/ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [langchain4j-agents, spring-ai-agents]
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # Uses the scripted fake model: no Ollama needed. Live tests are excluded by default.
+      - run: mvn -B verify

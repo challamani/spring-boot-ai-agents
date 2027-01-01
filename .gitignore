@@ -1,0 +1,11 @@
+target/
+docs/_site/
+docs/.jekyll-cache/
+docs/.sass-cache/
+docs/Gemfile.lock
+docs/.bundle/
+*-memory/
+.idea/
+*.iml
+.vscode/
+.DS_Store
