@@ -1,0 +1,70 @@
+name: Ollama live tests
+
+# Runs the *LiveTest classes against a real Ollama installed on the runner.
+# CPU-only and slow (model download + inference), so it is not part of the fast CI workflow.
+# Trigger it manually from the Actions tab, or by editing this file in a pull request.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model to pull and test with
+        default: llama3.2
+  pull_request:
+    paths: [".github/workflows/ollama-live.yml"]
+
+permissions:
+  contents: read
+
+env:
+  OLLAMA_MODEL: ${{ inputs.model || 'llama3.2' }}
+  OLLAMA_BASE_URL: http://localhost:11434
+  OLLAMA_REQUIRED: "true"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [langchain4j-agents, spring-ai-agents]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install Ollama
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q zstd
+          curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama
+        run: |
+          # The installer may already have started a service; only start our own if the API is not up.
+          if ! curl -sf "$OLLAMA_BASE_URL/api/tags" >/dev/null; then
+            nohup ollama serve > ollama.log 2>&1 &
+          fi
+          for i in $(seq 1 60); do
+            curl -sf "$OLLAMA_BASE_URL/api/tags" >/dev/null && exit 0
+            sleep 2
+          done
+          echo "Ollama did not start"; cat ollama.log || true; exit 1
+
+      - name: Pull model
+        run: ollama pull "$OLLAMA_MODEL"
+
+      - name: Warm up model
+        run: ollama run "$OLLAMA_MODEL" "Say OK" --keepalive 30m
+
+      - name: Run live tests
+        working-directory: examples/${{ matrix.project }}
+        run: mvn -B -Plive test
+
+      - name: Ollama log
+        if: failure()
+        run: |
+          journalctl -u ollama --no-pager -n 100 2>/dev/null || true
+          cat ollama.log 2>/dev/null || true
