@@ -17,7 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * Talks to a REAL local Ollama. Run with:  mvn test -Plive
- * Skipped (not failed) when Ollama is not reachable. Assertions are deliberately loose: LLMs are not deterministic.
+ * Skipped (not failed) when Ollama is not reachable, unless OLLAMA_REQUIRED=true. Assertions are deliberately loose: LLMs are not deterministic.
  */
 @SpringBootTest
 class OllamaLiveTest {
@@ -33,7 +33,12 @@ class OllamaLiveTest {
         } catch (Exception e) {
             up = false;
         }
-        assumeThat(up).as("Ollama reachable at " + base).isTrue();
+        if (Boolean.parseBoolean(System.getenv("OLLAMA_REQUIRED"))) {
+            // CI sets this so a missing Ollama fails the build instead of silently skipping every test
+            assertThat(up).as("Ollama reachable at " + base).isTrue();
+        } else {
+            assumeThat(up).as("Ollama reachable at " + base).isTrue();
+        }
     }
 
     @Autowired BasicAgent basic;
@@ -52,7 +57,7 @@ class OllamaLiveTest {
 
     @Test
     void contextAgentRemembersAcrossTurns() {
-        context.chat("live-1", "Hi, my name is Priya and I live in Pune. Please remember that.");
-        assertThat(context.chat("live-1", "What is my name?")).containsIgnoringCase("priya");
+        context.chat("live-1", "My name is Priya. Please remember my name.");
+        assertThat(context.chat("live-1", "What is my name? Reply with my name.")).containsIgnoringCase("priya");
     }
 }

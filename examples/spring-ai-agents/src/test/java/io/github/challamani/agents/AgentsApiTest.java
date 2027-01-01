@@ -116,6 +116,21 @@ class AgentsApiTest {
     }
 
     @Test
+    void contextMemoryReplaysHistoryPerSession() {
+        llm.script(p -> ScriptedChatModel.say("ok"));
+
+        contextAgent.chat("context-ana", "My name is Ana");
+        contextAgent.chat("context-bob", "I like Go");
+        contextAgent.chat("context-ana", "What is my name?");
+
+        Prompt last = llm.requests.get(2);
+        assertThat(last.getInstructions()).filteredOn(UserMessage.class::isInstance)
+                .extracting(m -> m.getText())
+                .contains("My name is Ana", "What is my name?")
+                .doesNotContain("I like Go");
+    }
+
+    @Test
     void summarisingMemoryCompressesOldTurnsAndStillCarriesThem() throws Exception {
         llm.script(p -> ScriptedChatModel.system(p).contains("rolling summary")
                 ? ScriptedChatModel.say("SUMMARY: user is Ana")
