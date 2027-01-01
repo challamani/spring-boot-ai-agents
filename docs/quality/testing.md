@@ -26,7 +26,7 @@ model, and **sample the real model** separately with loose assertions.
 
 > - Replace the real model with a **scripted fake**; the whole agent stack then runs offline in seconds.
 > - Assert on the **exact prompts** the model received, not only on its replies.
-> - This is the approach used by every test in this repo.
+> - This is the approach used by both `AgentsApiTest` integration suites; unit tests need no model, and live tests use real Ollama.
 {: .beyond-docs }
 
 ## The scripted chat model
