@@ -88,13 +88,48 @@ A conversation id usually comes from the client. Using it directly as a file nam
 traversal. Both stores sanitise it:
 
 ```java
-String safe = String.valueOf(memoryId).replaceAll("[^A-Za-z0-9_-]", "_");
-return dir.resolve(safe + ".json");
+private Path fileFor(Object memoryId) {
+    if (memoryId == null || String.valueOf(memoryId).isBlank()) {
+        throw new IllegalArgumentException("memoryId must not be null or blank");
+    }
+    String id = String.valueOf(memoryId);
+    String filename = id.matches("[a-z0-9]+")
+            ? id
+            : "__u16_" + HexFormat.of().formatHex(encodeUtf16CodeUnits(id));
+    return dir.resolve(filename + ".json");
+}
+
+private static byte[] encodeUtf16CodeUnits(String id) {
+    byte[] bytes = new byte[id.length() * 2];
+    for (int i = 0; i < id.length(); i++) {
+        char ch = id.charAt(i);
+        bytes[i * 2] = (byte) (ch >>> 8);
+        bytes[i * 2 + 1] = (byte) ch;
+    }
+    return bytes;
+}
 ```
 
-`sanitisesMemoryIdsSoTheyCannotEscapeTheDirectory` verifies that `../../evil` ends up as `______evil.json` inside the
-store directory. The same applies to any store that builds keys, paths or queries from ids. In production, also scope
-ids to the authenticated user (for example `userId + ":" + conversationId`) rather than trusting a client-chosen id.
+`sanitisesMemoryIdsSoTheyCannotEscapeTheDirectory` verifies that unsafe ids stay inside the store directory. The
+examples keep only lowercase ASCII alphanumeric ids such as `alice` as `alice.json`; all other ids are encoded as
+UTF-16 code-unit hex behind `__u16_`. Encoding code units preserves paired and unpaired surrogates exactly and avoids
+UTF-8 replacement collisions. It is reversible for `findConversationIds()` and avoids collisions such as `a/b`,
+`a_b`, `Alice`, and `alice`, including on case-insensitive filesystems. Null and blank ids are rejected; symbolic-link
+files are rejected rather than followed.
+
+Legacy stores must not be reused in place. Quarantine the old store directory and create a fresh, initially empty
+directory for the implementation to use. The old implementation replaced unsafe characters with underscores and could
+not reverse names such as `a_b.json` or `______evil.json` to a unique original ID. It also preserved case and hyphens,
+so a case-insensitive filesystem can expose an existing `Alice.json` as `alice.json`. A `__u16_` name could also have
+been a literal legacy filename. Such names are therefore ambiguous and must not be trusted or exposed automatically.
+
+Migration requires a verified, explicit mapping from each legacy filename to its intended conversation ID. Review the
+mapping, then copy or rewrite the conversations into the empty new directory using the new encoded filenames. Do not
+infer IDs from sanitized or prefixed names and do not merge the legacy and new directories in place.
+
+Filename encoding provides collision resistance and traversal protection, not authorization. In production, scope
+conversation IDs to the authenticated user (for example `userId + ":" + conversationId`) and enforce access control
+before exposing or modifying memory.
 
 ## Try it
 

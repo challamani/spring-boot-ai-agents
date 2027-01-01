@@ -17,7 +17,10 @@ public class ReviewerAgent {
                 .build();
     }
 
-    public Review review(String notes, String draft) {
-        return client.prompt().user("Notes:\n%s\n\nDraft:\n%s".formatted(notes, draft)).call().entity(Review.class);
+    public Review review(String outline, String notes, String draft) {
+        return client.prompt()
+                .user("Outline:\n%s\n\nNotes:\n%s\n\nDraft:\n%s".formatted(outline, notes, draft))
+                .call()
+                .entity(Review.class);
     }
 }

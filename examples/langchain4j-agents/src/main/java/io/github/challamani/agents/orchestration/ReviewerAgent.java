@@ -10,6 +10,6 @@ public interface ReviewerAgent {
             You are a strict reviewer. Approve only if the draft is accurate with respect to the notes,
             follows the outline and has no more than 200 words. Otherwise give actionable feedback.
             """)
-    @UserMessage("Notes:\n{{notes}}\n\nDraft:\n{{draft}}")
-    Review review(@V("notes") String notes, @V("draft") String draft);
+    @UserMessage("Outline:\n{{outline}}\n\nNotes:\n{{notes}}\n\nDraft:\n{{draft}}")
+    Review review(@V("outline") String outline, @V("notes") String notes, @V("draft") String draft);
 }

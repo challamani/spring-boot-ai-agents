@@ -48,7 +48,7 @@ public class ArticlePipeline {
             String currentFeedback = feedback;
             draft = timed(trace, "writer", () -> writer.write(topic, outline, notes, currentFeedback), s -> s);
             String currentDraft = draft;
-            Review review = safeReview(trace, notes, currentDraft);
+            Review review = safeReview(trace, outline, notes, currentDraft);
             if (review.approved()) {
                 approved = true;
                 break;
@@ -62,9 +62,9 @@ public class ArticlePipeline {
         return new Result(topic, outline, notes, draft, approved, revisions, List.copyOf(trace));
     }
 
-    private Review safeReview(List<Step> trace, String notes, String draft) {
+    private Review safeReview(List<Step> trace, String outline, String notes, String draft) {
         try {
-            Review r = timed(trace, "reviewer", () -> reviewer.review(notes, draft), Review::toString);
+            Review r = timed(trace, "reviewer", () -> reviewer.review(outline, notes, draft), Review::toString);
             return r == null ? new Review(false, "Reviewer returned nothing; please tighten the draft.") : r;
         } catch (RuntimeException e) {
             // Small local models sometimes return malformed JSON: treat as "not approved" and keep going.

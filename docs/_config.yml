@@ -7,6 +7,14 @@ description: >-
 # GitHub Pages "project site" domain: https://<user>.github.io/<repo>/
 url: "https://challamani.github.io"
 baseurl: "/spring-boot-ai-agents"
+permalink: pretty
+
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: default
 
 theme: just-the-docs
 color_scheme: light

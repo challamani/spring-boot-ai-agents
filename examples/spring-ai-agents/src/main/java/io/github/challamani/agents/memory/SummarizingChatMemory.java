@@ -49,8 +49,9 @@ public class SummarizingChatMemory implements ChatMemory {
             if (s.recent.size() > trigger) {
                 List<Message> head = s.recent.subList(0, s.recent.size() - keepRecent);
                 List<Message> evicted = List.copyOf(head);
+                String replacement = summarizer.apply(s.summary, evicted);
                 head.clear();
-                s.summary = summarizer.apply(s.summary, evicted);
+                s.summary = replacement;
             }
         }
     }

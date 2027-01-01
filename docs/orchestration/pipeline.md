@@ -63,8 +63,8 @@ public interface ReviewerAgent {
             You are a strict reviewer. Approve only if the draft is accurate with respect to the notes,
             follows the outline and has no more than 200 words. Otherwise give actionable feedback.
             """)
-    @UserMessage("Notes:\n{{notes}}\n\nDraft:\n{{draft}}")
-    Review review(@V("notes") String notes, @V("draft") String draft);
+    @UserMessage("Outline:\n{{outline}}\n\nNotes:\n{{notes}}\n\nDraft:\n{{draft}}")
+    Review review(@V("outline") String outline, @V("notes") String notes, @V("draft") String draft);
 }
 ```
 
@@ -91,9 +91,9 @@ public class ReviewerAgent {
                 """).build();
     }
 
-    public Review review(String notes, String draft) {
+    public Review review(String outline, String notes, String draft) {
         return client.prompt()
-                .user("Notes:\n%s\n\nDraft:\n%s".formatted(notes, draft))
+                .user("Outline:\n%s\n\nNotes:\n%s\n\nDraft:\n%s".formatted(outline, notes, draft))
                 .call()
                 .entity(Review.class);          // structured output
     }
@@ -118,7 +118,7 @@ public Result run(String topic) {
     int revisions = 0;
     while (true) {
         draft = timed(trace, "writer", () -> writer.write(topic, outline, notes, currentFeedback));
-        Review review = safeReview(trace, notes, draft);
+        Review review = safeReview(trace, outline, notes, draft);
         if (review.approved()) { approved = true; break; }
         if (revisions >= maxRevisions) break;          // bounded loop
         feedback = review.feedback() == null ? "" : review.feedback();

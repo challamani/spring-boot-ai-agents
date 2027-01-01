@@ -61,6 +61,25 @@ class SummarizingChatMemoryTest {
     }
 
     @Test
+    void keepsHistoryWhenSummarizerThrows() {
+        var m = new SummarizingChatMemory(4, 2, (summary, evicted) -> {
+            throw new IllegalStateException("summarizer unavailable");
+        });
+        m.add("c", List.of(
+                new UserMessage("a"),
+                new UserMessage("b"),
+                new UserMessage("c"),
+                new UserMessage("d")));
+
+        assertThatThrownBy(() -> m.add("c", List.of(new UserMessage("e"))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("summarizer unavailable");
+        assertThat(m.get("c")).extracting(Message::getText)
+                .containsExactly("a", "b", "c", "d", "e");
+        assertThat(m.summary("c")).isEmpty();
+    }
+
+    @Test
     void rejectsInvalidThresholds() {
         assertThatThrownBy(() -> memory(2, 2)).isInstanceOf(IllegalArgumentException.class);
     }

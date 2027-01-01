@@ -70,7 +70,7 @@ Configuration (`application.yml`):
 app:
   memory:
     summary-trigger: 12     # compact when more than this many messages
-    summary-keep-recent: 4  # keep this many verbatim afterwards
+    summary-keep-recent: 4  # target number to keep verbatim afterwards
 ```
 
 Design decisions worth copying:
@@ -102,11 +102,21 @@ public class SummarizingChatMemory implements ChatMemory {
 
     private void compact() {
         int cut = recent.size() - keepRecent;
-        // Never leave a tool result at the head: its tool-call request would be gone and models reject that.
-        while (cut < recent.size() && recent.get(cut) instanceof ToolExecutionResultMessage) cut++;
+        if (recent.get(cut) instanceof ToolExecutionResultMessage) {
+            int afterResults = cut;
+            while (afterResults < recent.size()
+                    && recent.get(afterResults) instanceof ToolExecutionResultMessage) afterResults++;
+            if (afterResults < recent.size() && recent.get(afterResults) instanceof AiMessage) {
+                cut = afterResults;
+            } else {
+                while (cut > 0 && recent.get(cut) instanceof ToolExecutionResultMessage) cut--;
+            }
+        }
+        if (cut == 0) return;
         List<ChatMessage> evicted = new ArrayList<>(recent.subList(0, cut));
+        String replacement = summarizer.apply(summary, evicted);
         recent.subList(0, cut).clear();
-        summary = summarizer.apply(summary, evicted);
+        summary = replacement;
     }
 
     @Override
@@ -127,8 +137,10 @@ public class SummarizingChatMemory implements ChatMemory {
 {: .beyond-docs }
 **The orphan tool-result trap.** A model API requires every tool *result* to follow the assistant message that
 *requested* it. If your compaction cuts between the two, the conversation is malformed and many models error out or
-answer nonsense. The `while` loop above moves the cut forward. `neverStartsRecentHistoryWithAnOrphanToolResult` pins
-the behaviour. Any custom eviction policy must respect this rule.
+answer nonsense. When an assistant message follows the results, the cut advances past the completed exchange.
+Otherwise it moves back to retain the request and all results; if there is no prefix to evict, compaction waits.
+Thus `keepRecent` is a target, not a strict limit. `neverStartsRecentHistoryWithAnOrphanToolResult` and the
+multi-result test pin the behaviour. Any custom eviction policy must respect this rule.
 
 The summariser is a declarative service:
 
@@ -184,8 +196,9 @@ public class SummarizingChatMemory implements ChatMemory {
             if (s.recent.size() > trigger) {
                 List<Message> head = s.recent.subList(0, s.recent.size() - keepRecent);
                 List<Message> evicted = List.copyOf(head);
+                String replacement = summarizer.apply(s.summary, evicted);
                 head.clear();
-                s.summary = summarizer.apply(s.summary, evicted);
+                s.summary = replacement;
             }
         }
     }

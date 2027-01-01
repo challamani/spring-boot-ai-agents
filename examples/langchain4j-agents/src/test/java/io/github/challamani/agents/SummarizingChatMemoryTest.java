@@ -3,6 +3,7 @@ package io.github.challamani.agents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
@@ -57,6 +58,88 @@ class SummarizingChatMemoryTest {
         assertThat(m.messages())
                 .filteredOn(x -> !(x instanceof SystemMessage))
                 .containsExactly(AiMessage.from("done"));
+    }
+
+    @Test
+    void keepsTheToolRequestAndMultipleResultsTogether() {
+        var m = memory(4, 2);
+        var request = AiMessage.from(
+                ToolExecutionRequest.builder().id("1").name("tool1").arguments("{}").build(),
+                ToolExecutionRequest.builder().id("2").name("tool2").arguments("{}").build(),
+                ToolExecutionRequest.builder().id("3").name("tool3").arguments("{}").build());
+        m.add(UserMessage.from("q"));
+        m.add(UserMessage.from("q2"));
+        m.add(request);
+        m.add(ToolExecutionResultMessage.from("1", "tool1", "r1"));
+        m.add(ToolExecutionResultMessage.from("2", "tool2", "r2"));
+        m.add(ToolExecutionResultMessage.from("3", "tool3", "r3"));
+
+        assertThat(m.messages())
+                .filteredOn(x -> !(x instanceof SystemMessage))
+                .containsExactly(
+                        request,
+                        ToolExecutionResultMessage.from("1", "tool1", "r1"),
+                        ToolExecutionResultMessage.from("2", "tool2", "r2"),
+                        ToolExecutionResultMessage.from("3", "tool3", "r3"));
+        assertThat(evictedBatches.get(0)).containsExactly(UserMessage.from("q"), UserMessage.from("q2"));
+    }
+
+    @Test
+    void defersCompactionWhenNoPrefixCanBeEvicted() {
+        var m = memory(2, 1);
+        var request = AiMessage.from(
+                ToolExecutionRequest.builder().id("1").name("tool1").arguments("{}").build(),
+                ToolExecutionRequest.builder().id("2").name("tool2").arguments("{}").build());
+        var result1 = ToolExecutionResultMessage.from("1", "tool1", "r1");
+        var result2 = ToolExecutionResultMessage.from("2", "tool2", "r2");
+        m.add(request);
+        m.add(result1);
+        m.add(result2);
+
+        assertThat(m.messages()).containsExactly(request, result1, result2);
+        assertThat(evictedBatches).isEmpty();
+        m.add(AiMessage.from("done"));
+        assertThat(m.messages()).filteredOn(x -> !(x instanceof SystemMessage))
+                .containsExactly(AiMessage.from("done"));
+        assertThat(evictedBatches).hasSize(1);
+        assertThat(evictedBatches.get(0)).containsExactly(request, result1, result2);
+    }
+
+    @Test
+    void handlesResultsAtTheStartWithoutNegativeCut() {
+        var m = memory(2, 1);
+        var first = ToolExecutionResultMessage.from("1", "tool1", "r1");
+        var second = ToolExecutionResultMessage.from("2", "tool2", "r2");
+        var third = ToolExecutionResultMessage.from("3", "tool3", "r3");
+        m.add(first);
+        m.add(second);
+        m.add(third);
+
+        assertThat(m.messages()).containsExactly(first, second, third);
+        assertThat(evictedBatches).isEmpty();
+    }
+
+    @Test
+    void keepsHistoryWhenSummarizerThrows() {
+        var m = new SummarizingChatMemory("s1", 4, 2, (summary, evicted) -> {
+            throw new IllegalStateException("summarizer unavailable");
+        });
+        m.add(UserMessage.from("a"));
+        m.add(UserMessage.from("b"));
+        m.add(UserMessage.from("c"));
+        m.add(UserMessage.from("d"));
+
+        assertThatThrownBy(() -> m.add(UserMessage.from("e")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("summarizer unavailable");
+        assertThat(m.messages()).filteredOn(x -> !(x instanceof SystemMessage))
+                .containsExactly(
+                        UserMessage.from("a"),
+                        UserMessage.from("b"),
+                        UserMessage.from("c"),
+                        UserMessage.from("d"),
+                        UserMessage.from("e"));
+        assertThat(m.summary()).isEmpty();
     }
 
     @Test

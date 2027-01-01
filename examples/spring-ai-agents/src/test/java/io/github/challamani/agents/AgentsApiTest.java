@@ -161,6 +161,9 @@ class AgentsApiTest {
             } else if (sys.contains("technical writer")) {
                 return ScriptedChatModel.say("DRAFT v" + (reviews.get() + 1));
             } else if (sys.contains("strict reviewer")) {
+                if (!ScriptedChatModel.lastUser(p).contains("Outline:\n- intro\n- body")) {
+                    return ScriptedChatModel.say("{\"approved\":false,\"feedback\":\"outline missing\"}");
+                }
                 return reviews.incrementAndGet() == 1
                         ? ScriptedChatModel.say("{\"approved\":false,\"feedback\":\"too vague\"}")
                         : ScriptedChatModel.say("{\"approved\":true,\"feedback\":\"\"}");
