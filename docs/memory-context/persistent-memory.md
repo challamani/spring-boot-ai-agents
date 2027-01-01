@@ -113,7 +113,11 @@ private static byte[] encodeUtf16CodeUnits(String id) {
 
 > - Ids made only of lowercase letters and digits are used as they are (`ana` is stored as `ana.json`).
 > - Any other id (`../../etc/x`, `Ana`, `a/b`) is hex-encoded behind a `__u16_` prefix, so it can never contain `/` or
->   `.`, and two different ids never share a file, even on case-insensitive file systems.
+>   `.`, and distinct ids have distinct filenames, even on case-insensitive file systems, **in a fresh store directory**.
+> - **Do not reuse legacy store directories in place.** Quarantine the old directory and start with an empty one:
+>   legacy names can collide with the new encoding or cannot be mapped back to a unique conversation id.
+> - Migrate only with a verified, explicit mapping from each legacy filename to its intended conversation id.
+>   Copy or rewrite into the fresh directory using the new encoded names; do not infer ids or merge directories in place.
 > - `null` and blank ids are rejected, and so are files that are symbolic links.
 > - A safe file name is **not** authorisation. In production, scope ids to the authenticated user (for example
 >   `userId + ":" + conversationId`) and check access before reading or writing memory.
