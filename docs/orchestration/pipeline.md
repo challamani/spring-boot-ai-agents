@@ -162,7 +162,7 @@ curl -s localhost:8080/api/orchestrator/article -H 'Content-Type: application/js
 }
 ```
 
-(Times depend on your hardware. On CPU expect 15-60 s end to end: four or more sequential model calls.)
+(Times depend on your hardware. On CPU expect 15-60 s end to end: five or more sequential model calls.)
 
 ## Step 4 - Test it deterministically
 

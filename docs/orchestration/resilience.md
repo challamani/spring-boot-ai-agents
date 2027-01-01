@@ -39,9 +39,9 @@ prompt can burn minutes of CPU.
 ## Defensive parsing
 
 ```java
-private Review safeReview(List<Step> trace, String notes, String draft) {
+private Review safeReview(List<Step> trace, String outline, String notes, String draft) {
     try {
-        Review r = timed(trace, "reviewer", () -> reviewer.review(notes, draft), Review::toString);
+        Review r = timed(trace, "reviewer", () -> reviewer.review(outline, notes, draft), Review::toString);
         return r == null ? new Review(false, "Reviewer returned nothing; please tighten the draft.") : r;
     } catch (RuntimeException e) {
         // Small local models sometimes return malformed JSON: treat as "not approved" and keep going.
@@ -50,10 +50,10 @@ private Review safeReview(List<Step> trace, String notes, String draft) {
 }
 ```
 
+> - Decide **per step** whether a failure means skip, retry, fallback or abort.
+> - A reviewer failure should not fail the whole article; a planner failure probably should.
+> - Encode that decision explicitly instead of letting exceptions bubble up.
 {: .beyond-docs }
-Decide **per step** whether failure means "skip", "retry", "fallback" or "abort". A reviewer failure should not fail
-the whole article; a planner failure probably should. Encode that decision explicitly instead of letting exceptions
-bubble up.
 
 ## Handling "Ollama is down"
 
@@ -72,8 +72,8 @@ class ModelFailureAdvice {
 }
 ```
 
-Narrow the exception types in real code (`ResourceAccessException` for Spring AI, `dev.langchain4j.exception.*` for
-LangChain4j) so genuine bugs are not masked.
+Narrow the exception types in real code (for Spring AI, Spring's `ResourceAccessException` signals a connection
+failure; for LangChain4j, catch the exceptions thrown by its Ollama client) so genuine bugs are not masked.
 
 ## Observability: the trace
 
@@ -97,7 +97,7 @@ Prompts contain user data. Never enable prompt logging in production without red
 |------|-------------|--------------------------------------|
 | Basic chat | 1 | 2-10 s |
 | Tool call | 2 | 5-20 s |
-| Article, approved first time | 4 | 20-60 s |
-| Article with 2 revisions | 8 | 1-3 min |
+| Article, approved first time | 5 (the researcher needs two: tool request, then answer) | 25-70 s |
+| Article with 2 revisions | 9 | 1-3 min |
 
 Raise HTTP client and gateway timeouts accordingly, or make long workflows asynchronous (return `202` and poll).

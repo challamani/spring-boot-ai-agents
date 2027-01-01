@@ -34,6 +34,9 @@ This part starts with the simplest technique and progressively adds the ones you
 | **Summarising memory** | Gist of everything + last few verbatim | Extra LLM call on compaction | Summary drops a detail | 8 |
 | **Long-term facts** | Explicit facts, forever | A tool call per read/write | Model forgets to store/recall | 9 |
 
+> - Both frameworks ship a **window memory** and pluggable stores.
+> - Neither ships a built-in **summarising memory** in the 1.0.x releases used here. Chapter 8 implements one.
+> - Chapter 9 adds **durable facts** the model reads and writes through tools, scoped per user. (Spring AI's
+>   `VectorStoreChatMemoryAdvisor` is a different, vector-based approach.)
+> - Each is implemented and tested for both frameworks.
 {: .beyond-docs }
-Both frameworks ship the window memory (and JDBC/Redis/... stores). Neither ships a summarising memory or shows how to
-combine short-term memory with durable facts. Chapters 8 and 9 implement both, with tests, for each framework.

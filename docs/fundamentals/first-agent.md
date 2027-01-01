@@ -62,11 +62,13 @@ public class LlmConfig {
     ChatModel chatModel(@Value("${app.ollama.base-url}") String baseUrl,
                         @Value("${app.ollama.model}") String model,
                         @Value("${app.ollama.temperature}") double temperature,
-                        @Value("${app.ollama.timeout-seconds}") long timeoutSeconds) {
+                        @Value("${app.ollama.timeout-seconds}") long timeoutSeconds,
+                        @Value("${app.ollama.num-ctx}") int numCtx) {
         return OllamaChatModel.builder()
                 .baseUrl(baseUrl).modelName(model)
                 .temperature(temperature)
                 .timeout(Duration.ofSeconds(timeoutSeconds))
+                .numCtx(numCtx)          // context size requested from Ollama (chapter 8)
                 .build();
     }
 }
@@ -79,6 +81,7 @@ app:
     model: ${OLLAMA_MODEL:llama3.2}
     temperature: 0.2
     timeout-seconds: 120
+    num-ctx: 8192
 ```
 
 ### Spring AI
@@ -94,6 +97,7 @@ spring:
         options:
           model: ${OLLAMA_MODEL:llama3.2}
           temperature: 0.2
+          num-ctx: 8192          # context size requested from Ollama (chapter 8)
 ```
 
 {: .tip }

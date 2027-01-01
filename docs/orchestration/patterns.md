@@ -58,10 +58,11 @@ One agent uses another as a component. The summariser in
 
 ## Who controls the flow?
 
+> - Some tutorials let an LLM "supervisor" decide which agent runs next.
+> - That is flexible, but harder to test, adds a model call per decision, and is less reliable with 3B-8B models.
+> - **Default to code-controlled orchestration**: an ordinary Java class with `if` / `while`.
+> - Hand control to an LLM only when the path truly cannot be known in advance.
 {: .beyond-docs }
-Tutorials often let an LLM "supervisor" decide which agent runs next. That is flexible but hard to test, slow (an
-extra call per decision) and unreliable with 3B-8B models. **Default to code-controlled orchestration** (an ordinary
-Java class with `if`/`while`), and only hand control to an LLM when the path truly cannot be known in advance.
 
 | | Code-controlled (this guide) | LLM-controlled |
 |---|---|---|
@@ -86,6 +87,7 @@ only what it needs rather than the entire history.
 
 ## Where do LangChain4j and Spring AI help?
 
-Both offer higher-level abstractions (LangChain4j's agentic module, Spring AI's workflow samples). They are useful once
-you understand the patterns; the examples here intentionally use only the basics (`AiServices` / `ChatClient`) plus
-plain Java, so the same code works on the stable 1.0 releases and you can read every line.
+Both offer higher-level abstractions (LangChain4j's agentic module, and Spring AI's
+[Building effective agents](https://docs.spring.io/spring-ai/reference/api/effective-agents.html) guide). They are
+useful once you understand the patterns; the examples here intentionally use only the basics (`AiServices` /
+`ChatClient`) plus plain Java, so the same code works on the stable 1.0 releases and you can read every line.

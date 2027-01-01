@@ -22,7 +22,7 @@ Both frameworks separate *how many messages to keep* (the memory) from *where th
 | | Policy | Storage interface | Built-in implementations |
 |---|--------|-------------------|--------------------------|
 | LangChain4j | `MessageWindowChatMemory` | `ChatMemoryStore` | in-memory (default), community stores |
-| Spring AI | `MessageWindowChatMemory` | `ChatMemoryRepository` | in-memory (default), JDBC, Cassandra, Neo4j |
+| Spring AI | `MessageWindowChatMemory` | `ChatMemoryRepository` | in-memory (default), JDBC, Cassandra, Neo4j and others |
 
 The examples implement the interface with **one JSON file per conversation**. It is deliberately simple and has no
 infrastructure: you can open the files and read what the agent remembers. Replace it with JDBC/Redis for production.
@@ -83,9 +83,8 @@ ChatMemoryRepository chatMemoryRepository(@Value("${app.memory.store-dir}") Stri
 
 ## Security detail both implementations share
 
-{: .beyond-docs }
-A conversation id usually comes from the client. Using it directly as a file name allows `../../etc/x` style path
-traversal. Both stores sanitise it:
+A conversation id usually comes from the client. Using it directly as a file name would allow `../../etc/x` style
+path traversal, so both stores turn it into a safe file name first:
 
 ```java
 private Path fileFor(Object memoryId) {
@@ -110,26 +109,19 @@ private static byte[] encodeUtf16CodeUnits(String id) {
 }
 ```
 
-`sanitisesMemoryIdsSoTheyCannotEscapeTheDirectory` verifies that unsafe ids stay inside the store directory. The
-examples keep only lowercase ASCII alphanumeric ids such as `alice` as `alice.json`; all other ids are encoded as
-UTF-16 code-unit hex behind `__u16_`. Encoding code units preserves paired and unpaired surrogates exactly and avoids
-UTF-8 replacement collisions. It is reversible for `findConversationIds()` and avoids collisions such as `a/b`,
-`a_b`, `Alice`, and `alice`, including on case-insensitive filesystems. Null and blank ids are rejected; symbolic-link
-files are rejected rather than followed.
+`sanitisesMemoryIdsSoTheyCannotEscapeTheDirectory` verifies that unsafe ids stay inside the store directory.
 
-Legacy stores must not be reused in place. Quarantine the old store directory and create a fresh, initially empty
-directory for the implementation to use. The old implementation replaced unsafe characters with underscores and could
-not reverse names such as `a_b.json` or `______evil.json` to a unique original ID. It also preserved case and hyphens,
-so a case-insensitive filesystem can expose an existing `Alice.json` as `alice.json`. A `__u16_` name could also have
-been a literal legacy filename. Such names are therefore ambiguous and must not be trusted or exposed automatically.
-
-Migration requires a verified, explicit mapping from each legacy filename to its intended conversation ID. Review the
-mapping, then copy or rewrite the conversations into the empty new directory using the new encoded filenames. Do not
-infer IDs from sanitized or prefixed names and do not merge the legacy and new directories in place.
-
-Filename encoding provides collision resistance and traversal protection, not authorization. In production, scope
-conversation IDs to the authenticated user (for example `userId + ":" + conversationId`) and enforce access control
-before exposing or modifying memory.
+> - Ids made only of lowercase letters and digits are used as they are (`ana` is stored as `ana.json`).
+> - Any other id (`../../etc/x`, `Ana`, `a/b`) is hex-encoded behind a `__u16_` prefix, so it can never contain `/` or
+>   `.`, and distinct ids have distinct filenames, even on case-insensitive file systems, **in a fresh store directory**.
+> - **Do not reuse legacy store directories in place.** Quarantine the old directory and start with an empty one:
+>   legacy names can collide with the new encoding or cannot be mapped back to a unique conversation id.
+> - Migrate only with a verified, explicit mapping from each legacy filename to its intended conversation id.
+>   Copy or rewrite into the fresh directory using the new encoded names; do not infer ids or merge directories in place.
+> - `null` and blank ids are rejected, and so are files that are symbolic links.
+> - A safe file name is **not** authorisation. In production, scope ids to the authenticated user (for example
+>   `userId + ":" + conversationId`) and check access before reading or writing memory.
+{: .beyond-docs }
 
 ## Try it
 

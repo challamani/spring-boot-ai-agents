@@ -6,8 +6,8 @@ app:
     timeout-seconds: 120
     num-ctx: 8192              # context window requested from Ollama
   memory:
-    window-size: 20            # messages kept verbatim (chapter 4)
-    summary-trigger: 12        # summarise when more than this many messages (chapter 5)
+    window-size: 20            # messages kept verbatim (chapter 6)
+    summary-trigger: 12        # summarise when more than this many messages (chapter 8)
     summary-keep-recent: 4     # messages kept verbatim after summarising
     store-dir: ${java.io.tmpdir}/lc4j-agents-memory
   orchestration:

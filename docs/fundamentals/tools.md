@@ -99,9 +99,9 @@ an order that does not exist (`ORD-9999`) and watch the agent relay the tool's e
 Two model calls for one user message. The test `toolAgentCallsJavaMethodAndFeedsResultBackToTheModel` asserts
 exactly this (`llm.requests` has size 2).
 
+> - The rules below are not in either framework's reference docs.
+> - They decide whether a small (3B) model calls your tools correctly.
 {: .beyond-docs }
-**Designing tools that small models can use.** The rules below are not in either framework's reference docs,
-but they decide whether a 3B model succeeds.
 
 ## Tool design rules
 

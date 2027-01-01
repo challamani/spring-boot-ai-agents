@@ -56,9 +56,10 @@ public class UserFactTools {
 
 ## Binding the tools to the right user
 
+> - **LangChain4j:** tools are fixed when the service is built, so the example builds one agent per session.
+> - **Spring AI:** tools can be bound on each call, so one agent serves everyone.
+> - **Common shortcut to avoid:** passing `userId` as a tool argument. The model would then decide whose data to touch.
 {: .beyond-docs }
-This is where the frameworks differ, and where most tutorials cut a corner by passing `userId` as a tool argument
-(the model then decides whose data to touch).
 
 ### LangChain4j: one agent per session
 
