@@ -28,7 +28,7 @@ aux_links:
     - "https://github.com/challamani/spring-boot-ai-agents"
 aux_links_new_tab: true
 
-footer_content: "Licensed under MIT. Examples tested with Spring Boot 3.5, LangChain4j 1.0, Spring AI 1.0 and Ollama."
+footer_content: "Licensed under MIT. Examples tested with Spring Boot 3.5.7, LangChain4j 1.0.1, Spring AI 1.0.3 and Ollama; see the example Maven files for exact versions."
 
 callouts:
   tip:

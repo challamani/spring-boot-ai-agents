@@ -53,7 +53,10 @@ Three consequences worth remembering:
 1. **One user message can cause several model calls** (one per tool round-trip). Latency and token use multiply.
 2. **The model never executes anything.** It only *asks*. Your code runs the method, so your code is responsible
    for validation and permissions.
-3. **Everything the model knows is in the prompt.** "Memory" is just you re-sending earlier messages. That is why
+3. **Everything the model knows for a call is in its prompt.** For this introductory mental model, conversational
+   memory is earlier messages sent again with each call. Larger systems can also retrieve external documents or
+   structured facts (for example, with RAG or a database) and add them to the prompt. In either case, the model only
+   sees the context provided for that call, which is why
    [context window management]({{ site.baseurl }}/memory-context/context-window/) matters.
 
 ## Workflows vs. agents
