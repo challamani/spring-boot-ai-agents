@@ -57,7 +57,7 @@ class OllamaLiveTest {
 
     @Test
     void contextAgentRemembersAcrossTurns() {
-        context.chat("live-1", "Hi, my name is Priya and I live in Pune. Please remember that.");
-        assertThat(context.chat("live-1", "What is my name?")).containsIgnoringCase("priya");
+        context.chat("live-1", "My name is Priya. Please remember my name.");
+        assertThat(context.chat("live-1", "What is my name? Reply with my name.")).containsIgnoringCase("priya");
     }
 }
